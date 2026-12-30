@@ -1,0 +1,21 @@
+const test=require("node:test"),assert=require("node:assert/strict"),mongoose=require("mongoose");
+const {MongoMemoryServer}=require("mongodb-memory-server"),request=require("supertest");
+process.env.JWT_SECRET="test_secret_long_enough_for_tests";process.env.BCRYPT_SALT_ROUNDS="4";
+const app=require("../src/app");let mongo,studentToken,adminToken,studentId;
+test.before(async()=>{
+ mongo=await MongoMemoryServer.create();await mongoose.connect(mongo.getUri());
+ const User=require("../src/models/User"),bcrypt=require("bcryptjs"),jwt=require("jsonwebtoken");
+ const s=await User.create({name:"Test Student",email:"student@example.com",password:await bcrypt.hash("StudentPass123",4),role:"student"});
+ const a=await User.create({name:"Test Admin",email:"admin@example.com",password:await bcrypt.hash("AdminPass123",4),role:"admin"});
+ studentId=s.id;studentToken=jwt.sign({sub:s.id,role:"student"},process.env.JWT_SECRET,{expiresIn:"1h"});adminToken=jwt.sign({sub:a.id,role:"admin"},process.env.JWT_SECRET,{expiresIn:"1h"});
+});
+test.after(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop();});
+test("registers a student",async()=>{const r=await request(app).post("/api/auth/register").send({name:"New Student",email:"new@example.com",password:"Password123"});assert.equal(r.status,201);assert.equal(r.body.user.role,"student");assert.ok(r.body.token);});
+test("rejects short password",async()=>{const r=await request(app).post("/api/auth/register").send({name:"New",email:"short@example.com",password:"123"});assert.equal(r.status,400);});
+test("rejects invalid credentials",async()=>{const r=await request(app).post("/api/auth/login").send({email:"student@example.com",password:"wrong"});assert.equal(r.status,401);});
+test("blocks private route without token",async()=>{const r=await request(app).get("/api/auth/me");assert.equal(r.status,401);});
+test("allows student dashboard",async()=>{const r=await request(app).get("/api/student/dashboard").set("Authorization",`Bearer ${studentToken}`);assert.equal(r.status,200);});
+test("blocks student from admin dashboard",async()=>{const r=await request(app).get("/api/admin/dashboard").set("Authorization",`Bearer ${studentToken}`);assert.equal(r.status,403);});
+test("allows admin dashboard",async()=>{const r=await request(app).get("/api/admin/dashboard").set("Authorization",`Bearer ${adminToken}`);assert.equal(r.status,200);});
+test("allows admin to list users",async()=>{const r=await request(app).get("/api/admin/users").set("Authorization",`Bearer ${adminToken}`);assert.equal(r.status,200);});
+test("rejects invalid role",async()=>{const r=await request(app).patch(`/api/admin/users/${studentId}/role`).set("Authorization",`Bearer ${adminToken}`).send({role:"superadmin"});assert.equal(r.status,400);});
