@@ -406,3 +406,123 @@ Keep administrator access restricted to trusted accounts.
 ---
 
 ## Postman API Testing
+
+The project includes a Postman collection containing the API requests used for manual testing.
+
+**Collection location:**
+
+```text
+postman/
+```
+
+### Import Instructions
+
+1. Open Postman.
+2. Click **Import**.
+3. Select the exported collection JSON file from the `postman` folder.
+4. Import the collection.
+5. Start the backend server.
+6. Execute the requests to test the endpoints.
+
+The collection covers:
+
+- Student registration.
+- Student login.
+- Profile retrieval.
+- Student dashboard access.
+- Unauthorized admin access.
+- Admin account setup and login.
+- Admin dashboard.
+- User listing.
+- User role updates.
+- Invalid password handling.
+- Missing authentication token.
+- Invalid JWT.
+- Authentication rate limiting.
+
+For protected endpoints, provide a valid Bearer token in the Authorization tab.
+
+---
+
+## Automated Testing
+
+The project uses Node.js's built-in test runner, Supertest and MongoDB Memory Server.
+
+Run the automated test suite:
+
+```bash
+npm test
+```
+
+The tests cover:
+
+- Successful student registration.
+- Password validation.
+- Invalid login credentials.
+- Protected routes without authentication.
+- Student dashboard access.
+- Student access restrictions for admin routes.
+- Admin dashboard access.
+- Admin user listing.
+- Invalid role updates.
+
+The automated tests use an isolated in-memory MongoDB database and do not require the production or Atlas database.
+
+---
+
+## HTTP Status Codes
+
+| Status Code | Meaning |
+|---|---|
+| 200 | Request successful |
+| 201 | Resource created successfully |
+| 400 | Invalid request or validation error |
+| 401 | Authentication required or invalid credentials |
+| 403 | Access forbidden due to insufficient permissions |
+| 404 | Requested resource not found |
+| 409 | User account already exists |
+| 429 | Too many authentication attempts |
+| 500 | Internal server error |
+
+---
+
+## Security Considerations
+
+- Passwords are never stored in plain text.
+- Passwords are hashed using bcryptjs.
+- JWT tokens have configurable expiration.
+- Protected endpoints require valid authentication.
+- Role-based access is enforced on the backend.
+- Authentication routes have rate limiting.
+- Helmet adds security-related HTTP headers.
+- Environment variables are used for sensitive configuration.
+- Password hashes are excluded from public user responses.
+
+**Production considerations:** Use HTTPS, configure a shared rate-limit store for multi-instance deployments, and consider adding email verification, refresh-token rotation and audit logging before production deployment.
+
+---
+
+## Future Enhancements
+
+- Email verification and password reset.
+- Refresh token implementation.
+- User account activation and deactivation.
+- More granular role and permission management.
+- Admin audit logs.
+- API documentation using Swagger/OpenAPI.
+- Deployment to a cloud hosting platform.
+
+---
+
+## Repository
+
+**GitHub:** [https://github.com/ajitesh16/dintern_auth_system](https://github.com/ajitesh16/dintern_auth_system)
+
+---
+
+## Author
+
+Developed as part of the **DInterns Backend Internship – Task 2: Authentication and Role Management System**.
+
+**Technologies:** Node.js | Express.js | MongoDB | JWT | bcryptjs
+
