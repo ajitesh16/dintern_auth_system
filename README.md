@@ -55,6 +55,41 @@ Role-based authorization ensures that users can access only the resources permit
 
 ---
 
+### Test Execution Results
+
+The automated test suite was executed successfully using:
+
+```bash
+npm test
+```
+
+**Test Summary:**
+
+| Metric | Result |
+|---|---:|
+| Total Test Cases | 9 |
+| Passed | 9 |
+| Failed | 0 |
+| Success Rate | 100% |
+
+**All 9 automated test cases passed successfully.**
+
+The following scenarios were verified:
+
+1. Successful student registration.
+2. Rejection of passwords shorter than the required length.
+3. Rejection of invalid login credentials.
+4. Blocking access to protected routes without a valid token.
+5. Successful student dashboard access.
+6. Blocking student access to the admin dashboard.
+7. Successful admin dashboard access.
+8. Successful admin user listing.
+9. Rejection of invalid user roles.
+
+**Result:** The automated test suite completed successfully with zero failures.
+
+---
+
 ## Technology Stack
 
 | Technology | Purpose |
