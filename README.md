@@ -520,9 +520,7 @@ The automated tests use an isolated in-memory MongoDB database and do not requir
 
 ---
 
-## Author
-
-Developed as part of the **DInterns Backend Internship – Task 2: Authentication and Role Management System**.
+_Developed as part of the **DInterns Backend Internship – Task 2: Authentication and Role Management System**._
 
 **Technologies:** Node.js | Express.js | MongoDB | JWT | bcryptjs
 
