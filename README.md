@@ -1,53 +1,408 @@
-# DInterns Authentication and Role Management API
+# DInterns Authentication & Role Management API
 
-Secure REST API using Node.js, Express, MongoDB, bcrypt password hashing, expiring JWTs and role-based access control.
+A secure RESTful Authentication and Role Management API built using **Node.js, Express.js and MongoDB**. This project provides user registration, login, password hashing, JWT-based authentication, role-based access control and administrative user management.
 
-## Features
-- Student registration and login; passwords hashed with bcryptjs.
-- Expiring JWT bearer tokens and protected profile endpoint.
-- Student/admin authorization enforced on the server.
-- Admin dashboard, user listing and role updates.
-- Authentication rate limiting, Helmet security headers and CORS.
-- Automated tests using Node's test runner, Supertest and in-memory MongoDB.
+Developed as part of the DInterns Backend Internship – Task 2.
 
-## Setup
-1. Install Node.js 18+ and have MongoDB local or Atlas ready.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env`.
-4. Set `MONGODB_URI` and a long, unique `JWT_SECRET`. Never commit `.env`.
-5. Run `npm run dev`. API runs at `http://localhost:5000`.
+---
 
-## Endpoints
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | `/api/auth/register` | Public (creates student) |
-| POST | `/api/auth/login` | Public |
-| GET | `/api/auth/me` | Authenticated |
-| GET | `/api/student/dashboard` | Student |
-| GET | `/api/admin/dashboard` | Admin |
-| GET | `/api/admin/users` | Admin |
-| PATCH | `/api/admin/users/:id/role` | Admin |
+## Project Overview
 
-Protected routes require `Authorization: Bearer YOUR_TOKEN`.
+The Authentication and Role Management API provides a secure backend system for managing users with two roles: **Student** and **Admin**.
 
-### Register body
-`{"name":"Student Name","email":"student@example.com","password":"StrongPass123"}`
+Users can register and log in using their email and password. Passwords are securely hashed using bcryptjs, and successful authentication generates a JSON Web Token (JWT) for accessing protected routes.
 
-### Login body
-`{"email":"student@example.com","password":"StrongPass123"}`
+Role-based authorization ensures that users can access only the resources permitted for their assigned roles. Administrators can view user statistics, list registered users and update user roles.
 
-Public registration always creates a student; it ignores any requested role. To create the first admin, register an account, then promote it using a controlled MongoDB operation after verifying the email:
+## Key Features
+
+### Authentication
+- User registration with input validation.
+- Secure login using email and password.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- Token expiration and validation.
+- Protected profile endpoint.
+- Appropriate responses for invalid credentials and unauthorized requests.
+
+### Role-Based Access Control
+- Two supported roles: Student and Admin.
+- Middleware-based authentication and authorization.
+- Student dashboard accessible only to students.
+- Admin dashboard accessible only to administrators.
+- Unauthorized role access returns HTTP 403.
+
+### Admin Management
+- View dashboard statistics.
+- Retrieve all registered users.
+- Update user roles between Student and Admin.
+- Prevent administrators from changing their own role.
+- Password hashes are excluded from user responses.
+
+### Security
+- Authentication rate limiting.
+- Helmet security headers.
+- CORS configuration.
+- Request body size limitation.
+- Password hashing.
+- JWT-protected endpoints.
+- Centralized error handling.
+
+### Automated Testing
+- Automated API tests using Node.js built-in test runner.
+- Supertest for HTTP endpoint testing.
+- MongoDB Memory Server for isolated database testing.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend framework |
+| MongoDB | NoSQL database |
+| Mongoose | MongoDB object modelling |
+| bcryptjs | Password hashing |
+| JSON Web Token (JWT) | Authentication |
+| express-rate-limit | Rate limiting |
+| Helmet | HTTP security headers |
+| CORS | Cross-origin resource sharing |
+| dotenv | Environment configuration |
+| Supertest | API testing |
+| MongoDB Memory Server | In-memory testing database |
+| Nodemon | Development server |
+
+---
+
+## Project Structure
+
+```text
+dintern_auth_system/
+│
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   └── adminController.js
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   ├── errorMiddleware.js
+│   │   ├── rateLimitMiddleware.js
+│   │   └── roleMiddleware.js
+│   │
+│   ├── models/
+│   │   └── User.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── studentRoutes.js
+│   │   └── adminRoutes.js
+│   │
+│   ├── utils/
+│   │   └── generateToken.js
+│   │
+│   └── app.js
+│
+├── tests/
+│   └── auth.test.js
+│
+├── postman/
+│   └── DInterns Authentication & Role Management API.postman_collection.json
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── server.js
+└── README.md
+```
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+Make sure the following are installed:
+
+- Node.js (18 or later)
+- npm
+- MongoDB (local installation or MongoDB Atlas)
+- Visual Studio Code
+- Postman
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/ajitesh16/dintern_auth_system.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd dintern_auth_system
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Use `.env.example` as a reference.
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/dintern_auth_system
+JWT_SECRET=your_long_random_secret
+JWT_EXPIRES_IN=1h
+BCRYPT_SALT_ROUNDS=12
+```
+
+**Important:** Replace the MongoDB URI with your actual MongoDB connection string if you are using MongoDB Atlas.
+
+Generate a strong, unique JWT secret. Never upload your actual `.env` file or database credentials to GitHub.
+
+### 4. Start the Server
+
+For development:
+
+```bash
+npm run dev
+```
+
+For normal execution:
+
+```bash
+npm start
+```
+
+The default server address is:
+
+```text
+http://localhost:5000
+```
+
+The port can be changed through the `PORT` environment variable.
+
+To verify that the API is running, open:
+
+```text
+http://localhost:5000/
+```
+
+Expected response:
+
+```json
+{
+  "success": true,
+  "message": "DInterns Authentication API is running."
+}
+```
+
+---
+
+## API Documentation
+
+**Base URL:**
+
+```text
+http://localhost:5000
+```
+
+### Authentication Endpoints
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a new user | Public |
+| POST | `/api/auth/login` | Authenticate a user | Public |
+| GET | `/api/auth/me` | Retrieve logged-in user profile | Authenticated |
+
+### Student Endpoints
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/api/student/dashboard` | Access student dashboard | Student |
+
+### Admin Endpoints
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/api/admin/dashboard` | Retrieve admin dashboard statistics | Admin |
+| GET | `/api/admin/users` | Retrieve all registered users | Admin |
+| PATCH | `/api/admin/users/:id/role` | Update a user's role | Admin |
+
+---
+
+## API Request Examples
+
+### 1. User Registration
+
+**Endpoint:**
+
+```http
+POST /api/auth/register
+```
+
+**Request Body:**
+
+```json
+{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "password": "StrongPass123"
+}
+```
+
+**Successful Response:** `201 Created`
+
+A new student account is created, and a JWT token is returned.
+
+Public registration creates student accounts only. An admin role cannot be assigned through the public registration request.
+
+### 2. User Login
+
+**Endpoint:**
+
+```http
+POST /api/auth/login
+```
+
+**Request Body:**
+
+```json
+{
+  "email": "rahul@example.com",
+  "password": "StrongPass123"
+}
+```
+
+**Successful Response:** `200 OK`
+
+Returns the authenticated user's information and JWT token.
+
+### 3. Get User Profile
+
+**Endpoint:**
+
+```http
+GET /api/auth/me
+```
+
+**Authorization:**
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+Returns the profile information of the currently authenticated user.
+
+### 4. Student Dashboard
+
+**Endpoint:**
+
+```http
+GET /api/student/dashboard
+```
+
+Requires a valid JWT belonging to a user with the `student` role.
+
+### 5. Admin Dashboard
+
+**Endpoint:**
+
+```http
+GET /api/admin/dashboard
+```
+
+Requires a valid JWT belonging to an administrator.
+
+Returns statistics including:
+
+- Total registered users.
+- Number of students.
+- Number of administrators.
+
+### 6. List All Users
+
+**Endpoint:**
+
+```http
+GET /api/admin/users
+```
+
+Requires administrator authentication.
+
+Returns registered user details without exposing password hashes.
+
+### 7. Update User Role
+
+**Endpoint:**
+
+```http
+PATCH /api/admin/users/:id/role
+```
+
+**Request Body:**
+
+```json
+{
+  "role": "admin"
+}
+```
+
+Supported roles:
+
+- `student`
+- `admin`
+
+Only an authenticated administrator can update another user's role. An administrator cannot change their own role through this endpoint.
+
+---
+
+## Authentication and Authorization Workflow
+
+1. A user registers with their name, email and password.
+2. The backend validates the supplied information.
+3. The password is hashed using bcryptjs before being stored in MongoDB.
+4. The user logs in using their registered credentials.
+5. The backend verifies the password and generates a JWT.
+6. The client sends the JWT in the Authorization header when accessing protected endpoints.
+7. Authentication middleware verifies the token.
+8. Role-based middleware checks whether the user has permission to access the requested resource.
+9. The API returns the appropriate response.
+
+---
+
+## Admin Account Setup
+
+Public registration intentionally creates student accounts only.
+
+To initialize the first administrator, register an account and promote the verified account through a controlled MongoDB operation.
+
+Example using MongoDB shell:
+
 ```javascript
 use dintern_auth_system
-db.users.updateOne({email:"admin@example.com"},{$set:{role:"admin"}})
+
+db.users.updateOne(
+  { email: "admin@example.com" },
+  { $set: { role: "admin" } }
+)
 ```
-Then log in as that user to get an admin token. Do not expose admin creation publicly.
 
-## Tests
-Run `npm test`. Tests use MongoDB Memory Server and do not require your Atlas database.
+After promotion, log in using that account to obtain an administrator JWT.
 
-## Environment variables
-`PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`.
+Keep administrator access restricted to trusted accounts.
 
-## Security notes
-Keep `.env` private, use HTTPS in production, and never put tokens in URLs. The included rate limiter uses in-memory storage; configure a shared store for multi-instance production deployments. Add email verification, refresh-token rotation and audit logging before production use.
+---
+
+## Postman API Testing
